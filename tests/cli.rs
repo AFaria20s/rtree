@@ -91,3 +91,44 @@ fn summary_reports_displayed_directory_and_file_totals() {
         .success()
         .stdout(predicate::str::contains("2 directories, 2 files"));
 }
+
+#[cfg(unix)]
+mod output_errors {
+    use assert_cmd::prelude::*;
+    use predicates::prelude::*;
+    use std::os::fd::OwnedFd;
+    use std::os::unix::net::{UnixDatagram, UnixStream};
+    use std::process::Command;
+    use tempfile::tempdir;
+
+    #[test]
+    fn broken_pipe_exits_silently() {
+        let dir = tempdir().unwrap();
+        // Close the reader before spawning rtree so the first write always fails.
+        let (reader, writer) = UnixStream::pair().unwrap();
+        drop(reader);
+
+        Command::cargo_bin("rtree")
+            .unwrap()
+            .arg(dir.path())
+            .stdout(OwnedFd::from(writer))
+            .assert()
+            .success()
+            .stderr(predicate::str::is_empty());
+    }
+
+    #[test]
+    fn other_write_errors_are_reported() {
+        let dir = tempdir().unwrap();
+        // A datagram socket without a destination rejects writes without EPIPE.
+        let writer = UnixDatagram::unbound().unwrap();
+
+        Command::cargo_bin("rtree")
+            .unwrap()
+            .arg(dir.path())
+            .stdout(OwnedFd::from(writer))
+            .assert()
+            .code(1)
+            .stderr(predicate::str::contains("rtree: failed to write output:"));
+    }
+}
