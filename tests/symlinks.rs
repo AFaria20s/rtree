@@ -1,5 +1,5 @@
 #![cfg(unix)]
-use rtree::{Cut, NodeKind, SortBy, Tree, TreeOptions};
+use rustytree::{Cut, NodeKind, SortBy, Tree, TreeOptions};
 use std::fs;
 use std::os::unix::fs::symlink;
 use tempfile::tempdir;

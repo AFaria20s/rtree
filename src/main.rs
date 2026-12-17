@@ -1,7 +1,7 @@
 use std::{io, path::PathBuf, process::ExitCode};
 
 use clap::Parser;
-use rtree::{Cli, Tree, TreeOptions};
+use rustytree::{Cli, Tree, TreeOptions};
 
 fn main() -> ExitCode {
     let cli = Cli::parse();

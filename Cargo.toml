@@ -1,5 +1,5 @@
 [package]
-name = "rtree"
+name = "rustytree"
 version = "0.1.2"
 description = "A fast, configurable directory tree viewer that shows child counts"
 license = "MIT"
@@ -9,6 +9,10 @@ keywords = ["cli", "tree", "filesystem", "directory"]
 categories = ["command-line-utilities", "filesystem"]
 edition = "2024"
 rust-version = "1.85"
+
+[[bin]]
+name = "rtree"
+path = "src/main.rs"
 
 [dependencies]
 clap = { version = "4.5", features = ["derive"] }
