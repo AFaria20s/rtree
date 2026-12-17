@@ -12,11 +12,13 @@ $ rtree examples
 
 ## Install
 
-Prerequisite: [the Rust toolchain](https://rustup.rs/).
+The easiest way is via [crates.io](https://crates.io/crates/rustytree):
 
 ```sh
-cargo install --locked --git https://github.com/AFaria20s/rtree --tag v0.1.0
+cargo install rustytree
 ```
+
+Prerequisite: [the Rust toolchain](https://rustup.rs/).
 
 This builds the binary and puts `rtree` in `~/.cargo/bin` (`%USERPROFILE%\.cargo\bin` on Windows), so it works from any directory as long as that folder is on your `PATH`.
 
