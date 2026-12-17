@@ -11,6 +11,9 @@ fn main() -> ExitCode {
         Ok(tree) => {
             let stdout = io::stdout();
             if let Err(error) = tree.write_to(&mut stdout.lock(), &options) {
+                if error.kind() == io::ErrorKind::BrokenPipe {
+                    return ExitCode::SUCCESS;
+                }
                 eprintln!("rtree: failed to write output: {error}");
                 return ExitCode::FAILURE;
             }

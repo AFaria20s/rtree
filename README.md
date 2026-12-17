@@ -105,6 +105,7 @@ Accepted values are the standard terminal color names (`red`, `green`, `blue`, `
 - Symlinks are displayed with their target but not followed by default, preventing accidental cycles.
 - A path that cannot be read becomes a warning, so the rest of the tree remains useful.
 - `--summary` totals nodes actually displayed, including the root when applicable.
+- If a reader such as `head` closes the pipe early, `rtree` exits successfully without printing a broken pipe error.
 - The traversal and renderer are exposed through the `rtree` library crate for embedding.
 
 ## Development
