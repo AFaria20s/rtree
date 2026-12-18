@@ -292,9 +292,30 @@ fn count_children(path: &Path, options: &TreeOptions, warnings: &mut Vec<String>
 }
 
 fn include(path: &Path, options: &TreeOptions) -> bool {
-    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    let name = match path.file_name() {
+        Some(n) => n.to_string_lossy().into_owned(),
+        None => path.display().to_string(),
+    };
+
     (options.show_hidden || !name.starts_with('.'))
         && !options.ignored.iter().any(|pattern| name.contains(pattern))
+}
+
+#[test]
+fn include_respects_filters_for_paths_without_file_name() {
+    let mut opts = TreeOptions::default();
+
+    // hidden filter: ".." must be excluded when show_hidden is false
+    opts.show_hidden = false;
+    assert!(!include(Path::new(".."), &opts));
+
+    // but allowed when show_hidden is true
+    opts.show_hidden = true;
+    assert!(include(Path::new(".."), &opts));
+
+    // -I pattern should be able to match it too
+    opts.ignored = vec!["..".to_string()];
+    assert!(!include(Path::new(".."), &opts));
 }
 
 fn included(path: &Path, options: &TreeOptions) -> bool {
