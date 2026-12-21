@@ -1,7 +1,6 @@
 use colored::Color;
 
 use std::{
-    cmp::Ordering,
     fs, io,
     path::{Path, PathBuf},
     time::SystemTime,
@@ -313,21 +312,41 @@ fn included(path: &Path, options: &TreeOptions) -> bool {
 }
 
 fn sort_children(children: &mut [Node], options: &TreeOptions) {
-    if options.sort_by == SortBy::None {
-        return;
+    match options.sort_by {
+        SortBy::Name => children.sort_by_cached_key(|n| n.name.to_lowercase()),
+        SortBy::Modified => children.sort_by_key(|n| n.modified),
+        SortBy::None => {}
     }
-    children.sort_by(|a, b| {
-        let order = match options.sort_by {
-            SortBy::Name => a.name.to_lowercase().cmp(&b.name.to_lowercase()),
-            SortBy::Modified => a.modified.cmp(&b.modified),
-            SortBy::None => Ordering::Equal,
-        };
-        if options.reverse {
-            order.reverse()
-        } else {
-            order
-        }
-    });
+
+    if options.reverse {
+        children.reverse();
+    }
+}
+
+#[test]
+fn regression_reverse_is_applied_when_sort_is_none() {
+    let file_node = |name: &str| Node {
+        name: name.into(),
+        path: name.into(),
+        kind: NodeKind::File,
+        child_count: 0,
+        children: Vec::new(),
+        is_symlink: false,
+        link_target: None,
+        cut: None,
+        modified: None,
+    };
+    let mut children = vec![file_node("mike"), file_node("zulu"), file_node("alpha")];
+    let options = TreeOptions {
+        sort_by: SortBy::None,
+        reverse: true,
+        ..Default::default()
+    };
+
+    sort_children(&mut children, &options);
+
+    let names: Vec<_> = children.iter().map(|n| n.name.as_str()).collect();
+    assert_eq!(names, ["alpha", "zulu", "mike"]);
 }
 
 #[cfg(test)]
