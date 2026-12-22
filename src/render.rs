@@ -56,7 +56,7 @@ fn write_children<W: Write>(
     options: &TreeOptions,
 ) -> io::Result<()> {
     let (tee, elbow, pipe, space) = if options.ascii {
-        ("|- ", "`- ", "|  ", "   ")
+        ("|-- ", "`-- ", "|   ", "    ")
     } else {
         ("├── ", "└── ", "│   ", "    ")
     };
@@ -201,7 +201,18 @@ mod tests {
             root: node(
                 "root",
                 NodeKind::Directory,
-                vec![node("child", NodeKind::Directory, vec![])],
+                vec![
+                    node(
+                        "alpha",
+                        NodeKind::Directory,
+                        vec![node("a.txt", NodeKind::File, vec![])],
+                    ),
+                    node(
+                        "omega",
+                        NodeKind::Directory,
+                        vec![node("b.txt", NodeKind::File, vec![])],
+                    ),
+                ],
             ),
             warnings: vec![],
         };
@@ -216,7 +227,10 @@ mod tests {
             },
         )
         .unwrap();
-        assert_eq!(String::from_utf8(output).unwrap(), "root/\n`- child/\n");
+        assert_eq!(
+            String::from_utf8(output).unwrap(),
+            "root/\n|-- alpha/\n|   `-- a.txt\n`-- omega/\n    `-- b.txt\n"
+        );
     }
 
     #[test]
