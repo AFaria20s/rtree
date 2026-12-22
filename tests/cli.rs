@@ -20,14 +20,20 @@ fn default_output_shows_direct_child_counts() {
 #[test]
 fn no_count_and_ascii_flags_change_output() {
     let dir = tempdir().unwrap();
-    fs::create_dir(dir.path().join("child")).unwrap();
+    fs::create_dir(dir.path().join("alpha")).unwrap();
+    fs::write(dir.path().join("alpha").join("a.txt"), "a").unwrap();
+    fs::create_dir(dir.path().join("omega")).unwrap();
+    fs::write(dir.path().join("omega").join("b.txt"), "b").unwrap();
     Command::cargo_bin("rtree")
         .unwrap()
-        .args(["--no-count", "--ascii"])
+        .args(["--no-count", "--ascii", "--no-color"])
         .arg(dir.path())
         .assert()
         .success()
-        .stdout(predicate::str::contains("`- child/").and(predicate::str::contains("[0]").not()));
+        .stdout(
+            predicate::str::contains("\n|-- alpha/\n|   `-- a.txt\n`-- omega/\n    `-- b.txt\n")
+                .and(predicate::str::contains("[1]").not()),
+        );
 }
 
 #[test]
