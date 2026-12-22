@@ -73,7 +73,7 @@ rtree --summary --no-count src
 
 ## Colors
 
-Directories are blue, symlinks are cyan and child counts are yellow by default. Symlinks also show where they point:
+Directories are blue, symlinks are yellow and child counts are cyan by default. Symlinks also show where they point:
 
 ```text
 ├── Makefile@ -> ../Makefile
@@ -102,7 +102,7 @@ Accepted values are the standard terminal color names (`red`, `green`, `blue`, `
 ## Behavior and design
 
 - Children are sorted case-insensitively by name by default.
-- Counts represent visible, filtered, printable direct children.
+- Counts include direct children that pass the active filters, even when a depth limit (`-L`) prevents those children from being displayed.
 - Hidden entries are excluded unless `--all` is given.
 - Symlinks are displayed with their target but not followed by default, preventing accidental cycles.
 - A path that cannot be read becomes a warning, so the rest of the tree remains useful.
