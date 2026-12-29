@@ -47,6 +47,7 @@ rtree [OPTIONS] [PATH]
 | `--no-count` | Hide directory child counts. |
 | `-d, --dirs-only` | List directories only. |
 | `-l, --follow-links` | Follow symbolic links while traversing. |
+| `--follow-depth <N>` | With `-l`, follow at most `N` symbolic links along each path. |
 | `-I, --ignore <TEXT>` | Omit names containing text; repeatable. |
 | `--sort <name\|modified\|none>` | Choose sibling ordering (default: `name`). |
 | `-r, --reverse` | Reverse the selected ordering. |
