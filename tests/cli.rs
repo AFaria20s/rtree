@@ -1,7 +1,40 @@
 use assert_cmd::Command;
 use predicates::prelude::*;
-use std::fs;
+use std::{collections::BTreeSet, fs};
 use tempfile::tempdir;
+
+#[test]
+fn help_describes_the_options_in_the_readme() {
+    // The README and clap use different names for some value placeholders.
+    fn flags(option: &str) -> &str {
+        option.split(" <").next().unwrap()
+    }
+
+    let documented: BTreeSet<_> = include_str!("../README.md")
+        .lines()
+        .filter_map(|line| line.strip_prefix("| `")?.split_once('`'))
+        .filter(|(option, _)| option.starts_with('-'))
+        .map(|(option, _)| flags(option))
+        .collect();
+
+    let output = Command::cargo_bin("rtree")
+        .unwrap()
+        .env("NO_COLOR", "1")
+        .arg("--help")
+        .assert()
+        .success();
+    let help = std::str::from_utf8(&output.get_output().stdout).unwrap();
+    let mut displayed = BTreeSet::new();
+    for line in help.lines().map(str::trim).filter(|s| s.starts_with('-')) {
+        let (option, _) = line
+            .split_once("  ")
+            .unwrap_or_else(|| panic!("missing description for {line}"));
+        if !matches!(option, "-h, --help" | "-V, --version") {
+            displayed.insert(flags(option));
+        }
+    }
+    assert_eq!(displayed, documented);
+}
 
 #[test]
 fn default_output_shows_direct_child_counts() {

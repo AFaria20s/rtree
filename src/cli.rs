@@ -48,6 +48,7 @@ pub struct Cli {
     /// Suppress recoverable filesystem warnings
     #[arg(short = 'q', long)]
     pub quiet: bool,
+    /// Disable colored output
     #[arg(short = 'c', long)]
     pub no_color: bool,
 }
