@@ -51,7 +51,7 @@ rtree [OPTIONS] [PATH]
 | `--sort <name\|modified\|none>` | Choose sibling ordering (default: `name`). |
 | `-r, --reverse` | Reverse the selected ordering. |
 | `--ascii` | Use portable ASCII connector characters. |
-| `-s, --summary` | Print totals for displayed directories and files. |
+| `-s, --summary` | Print totals for displayed directories, files, symlinks and other entries. |
 | `-q, --quiet` | Do not print non-fatal filesystem warnings. |
 | `-c, --no-color` | Disable colored output. |
 
@@ -106,7 +106,7 @@ Accepted values are the standard terminal color names (`red`, `green`, `blue`, `
 - Hidden entries are excluded unless `--all` is given.
 - Symlinks are displayed with their target but not followed by default, preventing accidental cycles.
 - A path that cannot be read becomes a warning, so the rest of the tree remains useful.
-- `--summary` totals nodes actually displayed, including the root when applicable.
+- `--summary` counts each displayed node once, including the root. Symlink and other entry counts appear only when nonzero. A followed symlink counts as a symlink, and its displayed children count separately.
 - If a reader such as `head` closes the pipe early, `rtree` exits successfully without printing a broken pipe error.
 - The traversal and renderer are exposed through the `rtree` library crate for embedding.
 
