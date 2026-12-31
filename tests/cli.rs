@@ -93,6 +93,34 @@ fn summary_reports_displayed_directory_and_file_totals() {
 }
 
 #[cfg(unix)]
+#[test]
+fn summary_counts_links_and_only_their_displayed_children() {
+    use std::os::unix::fs::symlink;
+
+    let dir = tempdir().unwrap();
+    fs::create_dir(dir.path().join("real")).unwrap();
+    fs::write(dir.path().join("real/file"), "x").unwrap();
+    symlink("real", dir.path().join("dirlink")).unwrap();
+    symlink("real/file", dir.path().join("filelink")).unwrap();
+    symlink("missing", dir.path().join("broken")).unwrap();
+
+    for (follow, expected) in [
+        (false, "2 directories, 1 file, 3 symlinks"),
+        (true, "2 directories, 2 files, 3 symlinks"),
+    ] {
+        let mut cmd = Command::cargo_bin("rtree").unwrap();
+        if follow {
+            cmd.arg("--follow-links");
+        }
+        cmd.arg("--summary")
+            .arg(dir.path())
+            .assert()
+            .success()
+            .stdout(predicate::str::ends_with(format!("\n{expected}\n")));
+    }
+}
+
+#[cfg(unix)]
 mod output_errors {
     use assert_cmd::prelude::*;
     use predicates::prelude::*;

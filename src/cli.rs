@@ -42,7 +42,7 @@ pub struct Cli {
     /// Use ASCII tree characters (useful for plain terminals)
     #[arg(long)]
     pub ascii: bool,
-    /// Print a footer with the total directories and files displayed
+    /// Print totals for displayed directories, files, symlinks and other entries
     #[arg(short = 's', long)]
     pub summary: bool,
     /// Suppress recoverable filesystem warnings

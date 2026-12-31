@@ -6,8 +6,9 @@ pub fn write_tree<W: Write>(writer: &mut W, tree: &Tree, options: &TreeOptions) 
     writeln!(writer, "{}", label(&tree.root, options))?;
     write_children(writer, &tree.root, "", options)?;
     if options.show_summary {
-        let summary = summary(&tree.root);
-        writeln!(
+        let mut summary = Summary::default();
+        summary.add(&tree.root);
+        write!(
             writer,
             "\n{} {}, {} {}",
             summary.directories,
@@ -15,6 +16,15 @@ pub fn write_tree<W: Write>(writer: &mut W, tree: &Tree, options: &TreeOptions) 
             summary.files,
             pluralize(summary.files, "file", "files"),
         )?;
+        for (count, singular, plural) in [
+            (summary.symlinks, "symlink", "symlinks"),
+            (summary.other, "other entry", "other entries"),
+        ] {
+            if count > 0 {
+                write!(writer, ", {count} {}", pluralize(count, singular, plural))?;
+            }
+        }
+        writeln!(writer)?;
     }
     if !options.quiet {
         for warning in &tree.warnings {
@@ -28,21 +38,23 @@ pub fn write_tree<W: Write>(writer: &mut W, tree: &Tree, options: &TreeOptions) 
 struct Summary {
     directories: usize,
     files: usize,
+    symlinks: usize,
+    other: usize,
 }
 
-fn summary(node: &Node) -> Summary {
-    let mut result = Summary::default();
-    match node.kind {
-        NodeKind::Directory => result.directories += 1,
-        NodeKind::File => result.files += 1,
-        NodeKind::Symlink | NodeKind::Other => {}
+impl Summary {
+    fn add(&mut self, node: &Node) {
+        // A followed link has its target's kind but keeps the symlink label.
+        match (node.is_symlink, node.kind) {
+            (true, _) | (_, NodeKind::Symlink) => self.symlinks += 1,
+            (_, NodeKind::Directory) => self.directories += 1,
+            (_, NodeKind::File) => self.files += 1,
+            (_, NodeKind::Other) => self.other += 1,
+        }
+        for child in &node.children {
+            self.add(child);
+        }
     }
-    for child in &node.children {
-        let child_summary = summary(child);
-        result.directories += child_summary.directories;
-        result.files += child_summary.files;
-    }
-    result
 }
 
 fn pluralize<'a>(count: usize, singular: &'a str, plural: &'a str) -> &'a str {
@@ -249,6 +261,40 @@ mod tests {
             String::from_utf8(output)
                 .unwrap()
                 .ends_with("\n2 directories, 2 files\n")
+        );
+    }
+
+    #[test]
+    fn summary_counts_followed_symlinks_and_other_entries_once() {
+        let mut link = node(
+            "alias",
+            NodeKind::Directory,
+            vec![node("file", NodeKind::File, vec![])],
+        );
+        link.is_symlink = true;
+        link.link_target = Some("target".into());
+        let tree = Tree {
+            root: node(
+                "root",
+                NodeKind::Directory,
+                vec![link, node("pipe", NodeKind::Other, vec![])],
+            ),
+            warnings: vec![],
+        };
+        let mut output = Vec::new();
+        tree.write_to(
+            &mut output,
+            &TreeOptions {
+                show_summary: true,
+                show_counts: false,
+                no_color: true,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            String::from_utf8(output).unwrap(),
+            "root/\n├── alias@ -> target\n│   └── file\n└── pipe\n\n1 directory, 1 file, 1 symlink, 1 other entry\n"
         );
     }
 }
